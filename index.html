@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f3ed">
+<title>Digital LEGO Studio — Guided Building</title>
+<style>
+:root{--ink:#292b30;--muted:#777982;--paper:#f7f3ed;--card:#fffdfa;--line:#e8e1d8;--pink:#e9b8b6;--blue:#a9c4d8;--sage:#b8c9b3;--gold:#e8ce91;--accent:#8d7466}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,Segoe UI,sans-serif}
+button{font:inherit;cursor:pointer;border:0}button:focus-visible{outline:3px solid #8aa9d1;outline-offset:3px}
+.top{max-width:1320px;margin:auto;padding:22px 24px 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#e8d7ca;display:grid;place-items:center;font-size:24px}.brand h1{font-size:19px;margin:0;letter-spacing:-.5px}.brand p{font-size:12px;color:var(--muted);margin:2px 0 0}.pill{font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:#e8eee5;color:#50644d;border-radius:99px;padding:8px 11px;font-weight:800}
+main{max-width:1320px;margin:auto;padding:12px 24px 50px}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:12px 0 22px}.eyebrow{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;line-height:1.05;margin:8px 0}.hero p{color:var(--muted);margin:0;max-width:580px;line-height:1.55;font-size:14px}
+.tabs{display:flex;gap:8px;margin:20px 0;flex-wrap:wrap}.tab{background:#eee8e0;color:#625d58;border-radius:99px;padding:10px 16px;font-size:13px;font-weight:700}.tab.active{background:var(--ink);color:white}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:18px;align-items:start}.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 5px 22px #5346380a}.scene-head{padding:17px 19px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.scene-head strong{font-size:14px}.scene-head span{font-size:12px;color:var(--muted)}
+#stage{height:440px;position:relative;background:radial-gradient(ellipse at 50% 38%,#fff 0%,#f5eee6 70%);overflow:hidden}#three{width:100%;height:100%;display:block}.scene-tools{position:absolute;right:14px;top:14px;display:flex;gap:7px}.tool{width:38px;height:38px;border-radius:12px;background:#ffffffdc;border:1px solid #e8e1d8;color:#5f5b58;font-weight:800}
+.scene-hint{position:absolute;left:14px;bottom:14px;background:#ffffffdf;border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:11px;color:#625e59;max-width:80%}
+.stepbar{padding:15px 18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px}.progress{height:7px;background:#eee8e0;border-radius:99px;overflow:hidden;flex:1}.progress>i{display:block;height:100%;width:0;background:#91aa8d;border-radius:99px;transition:width .25s}.stepcount{font-size:12px;color:var(--muted);white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:14px}.lesson{padding:19px}.lesson-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.step-tag{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#8a7465;font-weight:800}.difficulty{font-size:11px;background:#f2eee7;padding:6px 9px;border-radius:99px;color:#71685e}.lesson h3{font-size:22px;letter-spacing:-.6px;margin:0 0 8px}.lesson p{font-size:13px;line-height:1.55;color:#6f7077;margin:0 0 15px}.instruction{background:#f7f2ec;border-radius:15px;padding:13px 14px;font-size:13px;line-height:1.5}.instruction b{display:block;margin-bottom:5px;font-size:12px}.inventory{padding:17px 18px}.section-title{font-size:13px;font-weight:800;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section-title small{font-size:11px;color:var(--muted);font-weight:600}.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.part{background:#f7f4ef;border:1px solid #eee8df;border-radius:13px;padding:10px 7px;text-align:center;min-width:0}.part-icon{height:37px;display:grid;place-items:center;font-size:23px}.part strong{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.part small{font-size:10px;color:var(--muted)}.part.used{opacity:.4;text-decoration:line-through}
+.actions{display:flex;gap:8px;margin-top:15px}.btn{border-radius:13px;padding:12px 15px;font-size:13px;font-weight:800}.btn.primary{background:#30343a;color:white;flex:1}.btn.soft{background:#f0ebe4;color:#5e5954}.btn:disabled{opacity:.35;cursor:not-allowed}
+.sets-wrap{margin-top:28px}.sets-head{display:flex;align-items:end;justify-content:space-between;margin-bottom:13px;gap:12px}.sets-head h3{font-size:21px;margin:0;letter-spacing:-.6px}.sets-head p{font-size:12px;color:var(--muted);margin:5px 0 0}.search{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fffdfa;width:min(240px,45vw);font:inherit;font-size:13px}
+.set-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.set-card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:14px;text-align:left;transition:.18s;min-height:142px;color:var(--ink)}.set-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #53463812}.set-card.selected{border:2px solid #a6b9a0;padding:13px}.set-emoji{font-size:27px;margin-bottom:10px}.set-card strong{display:block;font-size:13px;margin-bottom:4px}.set-card small{color:var(--muted);font-size:11px}.set-number{float:right;color:#b2a69a;font-size:10px;font-weight:800}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#30343a;color:white;padding:11px 16px;border-radius:99px;font-size:12px;box-shadow:0 8px 25px #0002;opacity:0;pointer-events:none;transition:.2s;z-index:5}.toast.show{opacity:1}
+.complete{display:none;text-align:center;padding:18px;background:#edf2e9;border:1px solid #dce7d7;border-radius:15px;margin-top:13px}.complete.show{display:block}.complete strong{display:block;font-size:14px}.complete span{font-size:12px;color:#64735f}
+footer{max-width:1320px;margin:0 auto;padding:0 24px 30px;color:#8b8580;font-size:11px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.set-grid{grid-template-columns:repeat(3,1fr)}#stage{height:370px}.hero{align-items:start;flex-direction:column}}
+@media(max-width:520px){.top{padding:16px 15px}.top .pill{display:none}main{padding:8px 14px 35px}.hero{margin:12px 0 17px}.set-grid{grid-template-columns:repeat(2,1fr)}#stage{height:330px}.lesson h3{font-size:20px}.parts{grid-template-columns:repeat(3,1fr)}.scene-head{padding:14px}.stepbar{padding:13px}.sets-head{align-items:start;flex-direction:column}.search{width:100%}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="logo">🧱</div><div><h1>Digital LEGO Studio</h1><p>Build little worlds, one step at a time</p></div></div>
+ <span class="pill">Free guided studio</span>
+</header>
+<main>
+ <section class="hero"><div><div class="eyebrow">Your miniature workshop</div><h2>Let's build something lovely.</h2><p>Choose a set, follow the highlighted placement, and confirm each step to snap the pieces into your 3D model.</p></div></section>
+ <div class="tabs"><button class="tab active" id="guidedTab">Guided building</button><button class="tab" id="freeTab">Free build preview</button></div>
+ <section class="layout">
+  <div class="panel">
+   <div class="scene-head"><strong id="sceneTitle">01 · Tiny Coffee Corner</strong><span id="sceneStatus">Placement preview</span></div>
+   <div id="stage"><canvas id="three"></canvas><div class="scene-tools"><button class="tool" id="rotateBtn" title="Rotate view">↻</button><button class="tool" id="zoomBtn" title="Reset view">⌖</button></div><div class="scene-hint" id="sceneHint">The glowing outline shows where the next pieces will go.</div></div>
+   <div class="stepbar"><span class="stepcount" id="stepCount">Step 1 / 7</span><div class="progress"><i id="progressFill"></i></div><span class="stepcount" id="percent">0%</span></div>
+  </div>
+  <div class="side">
+   <div class="panel lesson">
+    <div class="lesson-top"><span class="step-tag" id="stepTag">Foundation</span><span class="difficulty">Beginner</span></div>
+    <h3 id="stepTitle">Make the floor</h3><p id="stepDescription">Start with a neat base so your little coffee corner has a stable footprint.</p>
+    <div class="instruction"><b>✦ What to do</b><span id="stepInstruction">Place the floor tiles side by side inside the highlighted footprint. Confirm to lock them in.</span></div>
+    <div class="actions"><button class="btn soft" id="backBtn">← Back</button><button class="btn primary" id="placeBtn">Place pieces ✓</button></div>
+    <div class="actions"><button class="btn soft" id="nextBtn" style="flex:1">Next step →</button><button class="btn soft" id="restartBtn">Restart</button></div>
+    <div class="complete" id="completeBox"><strong>🎉 Build complete!</strong><span>Your miniature is ready. Choose another set to build.</span></div>
+   </div>
+   <div class="panel inventory"><div class="section-title">Pieces for this step <small id="pieceTotal">4 pieces</small></div><div class="parts" id="parts"></div></div>
+  </div>
+ </section>
+ <section class="sets-wrap">
+  <div class="sets-head"><div><h3>Choose your building set</h3><p>20 little projects · beginner-friendly instructions</p></div><input class="search" id="search" placeholder="Search sets…" aria-label="Search building sets"></div>
+  <div class="set-grid" id="setGrid"></div>
+ </section>
+</main>
+<footer>Independent fan-made building experience. Not affiliated with or endorsed by the LEGO Group.</footer>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const sets = [
+ {name:"Tiny Coffee Corner",emoji:"☕",category:"Café",color:"#c98f69",steps:[
+  ["Foundation","Make the floor","Start with a neat base so your coffee corner has a stable footprint.","Place 4 smooth floor tiles in a 2-by-2 square, leaving the front open.",[["Floor tile 2×2",4,"▰"]]],
+  ["Back wall","Build the back wall","A low wall makes the counter feel tucked into a cosy corner.","Stack 6 tan 1×2 bricks in two rows along the back edge.",[["Tan brick 1×2",6,"🧱"]]],
+  ["Counter","Add the coffee counter","The counter is the centre of the café. Keep it facing the open side.","Place one counter top across the front-left and support it with 2 short blocks.",[["Counter top",1,"▬"],["Support brick",2,"🧱"]]],
+  ["Seating","Build two stools","Give your tiny café a place for guests to sit.","Put 2 round seats in front of the counter, with one short stem under each.",[["Round seat",2,"◉"],["Short stem",2,"▮"]]],
+  ["Coffee","Make the cups","Tiny details make the scene feel alive.","Place 2 cup bodies on the counter, then add a small handle to each cup.",[["Cup body",2,"☕"],["Cup handle",2,"◔"]]],
+  ["Flowers","Add a little colour","A flower makes the counter feel welcoming.","Place one vase on the counter and add a stem with 5 petals.",[["Vase",1,"🏺"],["Flower piece",1,"🌼"]]],
+  ["Finishing touches","Open for business","Finish with a menu and a plant near the entrance.","Place the menu tile on the back wall and the potted plant beside the counter.",[["Menu tile",1,"▤"],["Potted plant",1,"🪴"]]]
+ ]},
+ {name:"Window Flower Shop",emoji:"🌷",category:"Shop",color:"#d99ca7",steps:[
+  ["Foundation","Lay the shop floor","Create a small rectangular floor for the flower shop.","Arrange 6 floor tiles in two rows of three.",[["Floor tile",6,"▰"]]],
+  ["Walls","Raise the side walls","Keep the front open so customers can see inside.","Stack 8 pastel wall bricks along the left, right and back edges.",[["Wall brick",8,"🧱"]]],
+  ["Window","Frame the front window","The display window is the star of this shop.","Place 2 narrow pillars and a clear window panel at the front-left.",[["Window pillar",2,"▥"],["Window panel",1,"▣"]]],
+  ["Display","Build flower shelves","Make two levels for the flower pots.","Attach 2 shelf plates to the back wall at different heights.",[["Shelf plate",2,"▬"],["Bracket",4,"⌞"]]],
+  ["Flowers","Create the bouquets","Use different colours to make the display cheerful.","Set 3 flower stems into 3 small pots along the shelves.",[["Flower stem",3,"🌷"],["Small pot",3,"🏺"]]],
+  ["Counter","Add the checkout desk","Place the counter near the side wall, leaving a clear entrance.","Put down one counter block and a small register tile.",[["Counter block",1,"▰"],["Register tile",1,"▤"]]],
+  ["Finishing touches","Welcome customers","Add a hanging sign and a plant by the door.","Attach the flower sign above the window and place a leafy plant by the entrance.",[["Shop sign",1,"▣"],["Leafy plant",1,"🪴"]]]
+ ]},
+ {name:"Cozy Reading Nook",emoji:"📚",category:"Interior",color:"#a9b8a0",steps:[
+  ["Foundation","Set the room floor","Start with a square reading corner.","Place 4 floor plates in a square.",[["Floor plate",4,"▰"]]],
+  ["Walls","Build the back wall","A low back wall gives the nook a cosy feel.","Stack 6 bricks in two rows along the back edge.",[["Wall brick",6,"🧱"]]],
+  ["Bookcase","Build the bookshelf","Make a little home for your favourite stories.","Place 2 upright side pieces and 3 shelf plates between them.",[["Bookcase side",2,"▥"],["Shelf plate",3,"▬"]]],
+  ["Seat","Make a comfy chair","Position the chair at a slight angle toward the bookshelf.","Place the seat, backrest and 4 short legs together.",[["Seat",1,"▰"],["Backrest",1,"▤"],["Leg",4,"▮"]]],
+  ["Books","Fill the shelves","Mix book colours for a collected-over-time look.","Add 6 tiny books across the three shelves.",[["Mini book",6,"📕"]]],
+  ["Lighting","Add a reading lamp","Put the lamp beside the chair, not in the walkway.","Place the lamp base, stem and shade beside the seat.",[["Lamp base",1,"◉"],["Lamp stem",1,"▮"],["Lamp shade",1,"▱"]]],
+  ["Finishing touches","Make it yours","Add a plant and a little mug for a perfect reading evening.","Place a potted plant near the wall and a mug beside the chair.",[["Potted plant",1,"🪴"],["Mug",1,"☕"]]]
+ ]},
+ {name:"Pastel Bedroom",emoji:"🛏️",category:"Interior",color:"#c9b4cf",steps:[
+  ["Foundation","Lay the bedroom floor","Make a soft square room base.","Place 6 floor tiles in a 2-by-3 rectangle.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the headboard wall","The bed will sit against this wall.","Stack 8 wall bricks along the back and sides.",[["Wall brick",8,"🧱"]]],
+  ["Bed","Build the bed frame","Leave room on both sides for bedside tables.","Place 2 long frame pieces, 4 legs and the mattress plate.",[["Bed frame",2,"▬"],["Bed leg",4,"▮"],["Mattress",1,"▰"]]],
+  ["Bedding","Add pillows and blanket","Layer the bedding to make the bed look inviting.","Place one blanket tile and two pillow pieces at the head of the bed.",[["Blanket tile",1,"▰"],["Pillow",2,"▱"]]],
+  ["Bedside tables","Make matching tables","Put one small table on each side of the bed.","Place 2 table tops and 4 short legs.",[["Table top",2,"▬"],["Short leg",4,"▮"]]],
+  ["Lighting","Add bedside lamps","Give each side a warm little light.","Put one lamp on each bedside table.",[["Mini lamp",2,"💡"]]],
+  ["Finishing touches","Decorate the room","Add a flower vase and a framed picture above the bed.","Place the vase on one table and the picture tile on the wall.",[["Flower vase",1,"🏺"],["Picture tile",1,"▣"]]]
+ ]},
+ {name:"Mini Plant Café",emoji:"🪴",category:"Café",color:"#9bb59a",steps:[
+  ["Foundation","Build the patio base","Create a long base for the plant café.","Place 6 square floor tiles in a 2-by-3 layout.",[["Floor tile",6,"▰"]]],
+  ["Walls","Add the back wall","Leave the front and one side open.","Stack 7 green and cream bricks along the back and left edges.",[["Wall brick",7,"🧱"]]],
+  ["Plant shelves","Build the green wall","Use staggered shelves to display plants.","Attach 3 shelf plates at low, middle and high levels.",[["Shelf plate",3,"▬"],["Bracket",6,"⌞"]]],
+  ["Counter","Make the serving counter","Place the counter along the open right side.","Set a long counter top on 3 support blocks.",[["Counter top",1,"▬"],["Support block",3,"▰"]]],
+  ["Plants","Pot the greenery","Vary the heights so the plants make a layered display.","Place 4 pots with stems and leafy tops on the shelves.",[["Plant pot",4,"🏺"],["Leafy top",4,"🌿"]]],
+  ["Seating","Add a tiny table","Put a small table in the open front area.","Assemble one round table and 2 stools.",[["Round table",1,"◉"],["Stool",2,"▮"]]],
+  ["Finishing touches","Complete the café","Add two cups and a hanging vine above the counter.","Place the cups on the table and drape the vine along the top shelf.",[["Coffee cup",2,"☕"],["Hanging vine",1,"🌿"]]]
+ ]},
+ {name:"Sunny Kitchen",emoji:"🍋",category:"Interior",color:"#e5c77e",steps:[
+  ["Foundation","Set the kitchen floor","Lay out a compact kitchen floor.","Place 6 floor tiles in two rows.",[["Floor tile",6,"▰"]]],
+  ["Walls","Raise the kitchen walls","Build the back wall where the cabinets will go.","Stack 8 wall bricks around the back and sides.",[["Wall brick",8,"🧱"]]],
+  ["Cabinets","Install lower cabinets","Create a continuous counter run.","Place 3 cabinet blocks side by side along the back wall.",[["Cabinet block",3,"▰"]]],
+  ["Countertop","Add the work surface","A single counter line ties the kitchen together.","Lay 3 smooth counter tiles on top of the cabinets.",[["Counter tile",3,"▬"]]],
+  ["Sink","Build the sink area","Place the sink on the left side of the counter.","Set the sink basin and tap pieces in place.",[["Sink basin",1,"▱"],["Tap",1,"♧"]]],
+  ["Accessories","Add kitchen details","A bowl and two cups make the room feel lived in.","Place a fruit bowl, two mugs and a utensil holder.",[["Fruit bowl",1,"🍋"],["Mug",2,"☕"],["Utensil pot",1,"🏺"]]],
+  ["Finishing touches","Brighten the kitchen","Add a window and a small plant.","Fit the window above the sink and place a plant by the corner.",[["Window",1,"▣"],["Plant",1,"🪴"]]]
+ ]},
+ {name:"Little Bookstore",emoji:"📖",category:"Shop",color:"#b89b83",steps:[
+  ["Foundation","Lay the shop floor","Make a long, welcoming shop floor.","Place 6 floor tiles in a 2-by-3 rectangle.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the shop shell","Keep the front open for the entrance.","Stack 8 wall bricks along the back and sides.",[["Wall brick",8,"🧱"]]],
+  ["Bookcases","Install the shelves","Place two bookcases against the back wall.","Build 2 bookcase frames using 4 sides and 6 shelf plates.",[["Frame side",4,"▥"],["Shelf plate",6,"▬"]]],
+  ["Counter","Add the checkout counter","Put the counter near the entrance.","Place a counter top on 2 supports and add a register.",[["Counter top",1,"▬"],["Support",2,"▰"],["Register",1,"▤"]]],
+  ["Books","Stock the shelves","Fill each shelf with colourful book spines.","Arrange 12 mini books across the bookcases.",[["Mini book",12,"📚"]]],
+  ["Reading spot","Add a tiny chair","Make a small corner where someone can browse.","Place a chair and a round side table by the window.",[["Chair",1,"🪑"],["Side table",1,"◉"]]],
+  ["Finishing touches","Hang the bookstore sign","Add a plant and a welcome sign at the front.","Place the plant near the door and attach the sign above the entrance.",[["Plant",1,"🪴"],["Book sign",1,"▣"]]]
+ ]},
+ {name:"Flower-Filled Balcony",emoji:"🌸",category:"Outdoor",color:"#e8b7c1",steps:[
+  ["Foundation","Make the balcony base","Create a narrow outdoor platform.","Place 4 long floor tiles in a rectangle.",[["Balcony tile",4,"▬"]]],
+  ["Railing","Add the balcony rail","Keep the front edge safe and neat.","Place 5 short posts along the front and connect them with a rail.",[["Rail post",5,"▮"],["Rail bar",2,"▬"]]],
+  ["Bench","Build a small bench","Put the bench against the wall to save floor space.","Place one seat plate, one backrest and 4 legs.",[["Seat plate",1,"▬"],["Backrest",1,"▤"],["Leg",4,"▮"]]],
+  ["Planters","Make the flower boxes","Line the railing with two planter boxes.","Place 2 long planters along the inside of the rail.",[["Planter box",2,"▱"]]],
+  ["Flowers","Fill the planters","Mix flower colours for a cheerful balcony.","Add 6 flower stems into the two planter boxes.",[["Flower stem",6,"🌸"]]],
+  ["Table","Add a coffee spot","A little table makes the balcony usable.","Place a round table beside the bench and add one cup.",[["Round table",1,"◉"],["Coffee cup",1,"☕"]]],
+  ["Finishing touches","Add the trailing plant","Let a vine hang over one corner of the railing.","Attach a trailing vine and a tiny cushion to the bench.",[["Trailing vine",1,"🌿"],["Cushion",1,"▱"]]]
+ ]},
+ {name:"Tiny Bathroom",emoji:"🫧",category:"Interior",color:"#a9c9d5",steps:[
+  ["Foundation","Lay bathroom tiles","Use a clean tiled base.","Place 6 pale floor tiles in two rows of three.",[["Tile",6,"▰"]]],
+  ["Walls","Build three walls","Leave the front open to see the fixtures.","Stack 8 light wall bricks along the back and sides.",[["Wall brick",8,"🧱"]]],
+  ["Shower","Build the shower corner","Place the shower at the back-right corner.","Fit the shower tray, two glass panels and shower head.",[["Shower tray",1,"▱"],["Glass panel",2,"▥"],["Shower head",1,"♧"]]],
+  ["Vanity","Install the sink","Put the vanity along the left wall.","Place the cabinet block, basin and tap.",[["Vanity block",1,"▰"],["Basin",1,"◡"],["Tap",1,"♧"]]],
+  ["Mirror","Hang the mirror","Centre the mirror above the sink.","Attach one mirror tile to the wall above the vanity.",[["Mirror tile",1,"▣"]]],
+  ["Accessories","Add towels and soap","Small accessories make the bathroom feel complete.","Place two folded towels and a soap dish beside the sink.",[["Towel",2,"▱"],["Soap dish",1,"◡"]]],
+  ["Finishing touches","Add a leafy touch","Place a small plant away from the shower spray.","Put a mini plant near the vanity and a bath mat by the entrance.",[["Mini plant",1,"🪴"],["Bath mat",1,"▬"]]]
+ ]},
+ {name:"Garden Picnic",emoji:"🧺",category:"Outdoor",color:"#a9c49a",steps:[
+  ["Foundation","Make a garden patch","Create a grassy base for the picnic.","Place 6 green base tiles in two rows of three.",[["Grass tile",6,"▰"]]],
+  ["Tree","Build the little tree","Put the tree toward the back-left corner.","Stack a trunk piece and add a leafy crown.",[["Tree trunk",1,"▮"],["Leaf crown",1,"🌳"]]],
+  ["Picnic blanket","Lay the blanket","Place the blanket in the centre of the grass.","Set 4 coloured flat tiles into a neat square.",[["Blanket tile",4,"▱"]]],
+  ["Basket","Make the picnic basket","Put the basket at one corner of the blanket.","Place the basket body, handle and lid.",[["Basket body",1,"▧"],["Handle",1,"⌒"],["Lid",1,"▬"]]],
+  ["Food","Add picnic treats","Arrange snacks so they are easy to see.","Place 2 fruit pieces, 2 sandwiches and a bottle.",[["Fruit",2,"🍎"],["Sandwich",2,"🥪"],["Bottle",1,"▥"]]],
+  ["Flowers","Add wildflowers","Scatter little flowers around the blanket.","Place 5 flower stems around the edge of the grass.",[["Flower stem",5,"🌼"]]],
+  ["Finishing touches","Welcome the sunshine","Add a tiny lantern and a butterfly detail.","Place the lantern by the tree and the butterfly above the flowers.",[["Lantern",1,"🏮"],["Butterfly",1,"🦋"]]]
+ ]},
+ {name:"Artist's Studio",emoji:"🎨",category:"Interior",color:"#d7a58e",steps:[
+  ["Foundation","Set the studio floor","Start with a square creative space.","Place 6 floor tiles in a 2-by-3 layout.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the back wall","Keep one side open for the large window.","Stack 8 wall bricks along the back and left side.",[["Wall brick",8,"🧱"]]],
+  ["Work table","Build the art desk","Place the desk near the window.","Set one tabletop on 4 legs.",[["Tabletop",1,"▬"],["Table leg",4,"▮"]]],
+  ["Easel","Make the easel","Put the easel at the back-right of the desk.","Build the easel stand from 3 narrow bars and a picture tile.",[["Easel bar",3,"▮"],["Canvas tile",1,"▣"]]],
+  ["Supplies","Add paints and brushes","Arrange the supplies along one side of the desk.","Place 3 paint pots and 2 tiny brush pieces.",[["Paint pot",3,"🏺"],["Brush",2,"🖌️"]]],
+  ["Storage","Build the supply shelf","Put a low shelf against the back wall.","Place 2 shelf supports and 2 shelf plates with books.",[["Shelf support",2,"▮"],["Shelf plate",2,"▬"],["Mini book",3,"📕"]]],
+  ["Finishing touches","Make it inspiring","Add a plant and a framed print.","Place the plant beside the easel and hang the print on the wall.",[["Plant",1,"🪴"],["Art print",1,"▣"]]]
+ ]},
+ {name:"Pet Corner",emoji:"🐾",category:"Interior",color:"#c6ad91",steps:[
+  ["Foundation","Make a cosy floor","Set out a warm floor for the pet corner.","Place 4 floor tiles in a square.",[["Floor tile",4,"▰"]]],
+  ["Walls","Add a low wall","Build a small back wall for the corner.","Stack 5 low bricks along the back edge.",[["Low brick",5,"🧱"]]],
+  ["Pet bed","Build the little bed","Put the bed in the right-hand corner.","Place a soft base tile and a raised rim around it.",[["Bed base",1,"▰"],["Bed rim",4,"▬"]]],
+  ["Food station","Add bowls","Set the bowls near the front-left edge.","Place two round bowls and a small mat underneath.",[["Food bowl",2,"◉"],["Mat",1,"▱"]]],
+  ["Toy basket","Make a toy basket","Place the basket beside the bed.","Assemble the basket body and add a ball and bone toy.",[["Basket",1,"▧"],["Ball",1,"⚽"],["Bone toy",1,"🦴"]]],
+  ["Storage","Add a hook rail","Put a tiny hook rail on the back wall.","Attach one rail and two hooks.",[["Hook rail",1,"▬"],["Hook",2,"⌞"]]],
+  ["Finishing touches","Make it homey","Add a paw-print picture and a plant.","Hang the picture above the bed and place a plant in the corner.",[["Paw picture",1,"▣"],["Plant",1,"🪴"]]]
+ ]},
+ {name:"Mini Ice Cream Stand",emoji:"🍦",category:"Shop",color:"#e6b7c3",steps:[
+  ["Foundation","Set the stand base","Create a small square serving spot.","Place 4 floor tiles in a square.",[["Floor tile",4,"▰"]]],
+  ["Stand","Build the counter","Make a front counter with a serving opening.","Place 2 counter supports and one long top plate.",[["Counter support",2,"▰"],["Counter top",1,"▬"]]],
+  ["Canopy","Add the striped awning","The canopy gives the stand its cheerful look.","Place 3 alternating colour tiles across the top.",[["Awning tile",3,"▱"]]],
+  ["Display","Build the ice cream tubs","Put three tubs on the counter.","Place 3 small round tubs in a row.",[["Ice cream tub",3,"◉"]]],
+  ["Cones","Make the ice cream cones","Add a scoop to each cone.","Place 3 cone pieces and 3 scoop pieces in the tubs.",[["Cone",3,"▽"],["Scoop",3,"🍨"]]],
+  ["Sign","Add the menu sign","Put the menu where customers can see it.","Attach one sign tile to the front of the canopy.",[["Menu sign",1,"▣"]]],
+  ["Finishing touches","Open the stand","Add a little tip jar and a flower pot.","Place the jar on the counter and the flower pot beside the stand.",[["Tip jar",1,"🏺"],["Flower pot",1,"🌷"]]]
+ ]},
+ {name:"Tiny Music Room",emoji:"🎹",category:"Interior",color:"#a8a9c9",steps:[
+  ["Foundation","Lay the music room floor","Make a neat room base.","Place 6 floor tiles in two rows of three.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the back wall","Keep the front open for the instrument view.","Stack 7 wall bricks along the back edge.",[["Wall brick",7,"🧱"]]],
+  ["Piano","Build the keyboard","Place the piano against the back wall.","Set a long piano body on two supports and add the keyboard strip.",[["Piano body",1,"▬"],["Support",2,"▮"],["Keyboard strip",1,"▤"]]],
+  ["Stool","Make the piano stool","Position the stool in front of the keyboard.","Place one square seat on four short legs.",[["Stool seat",1,"▰"],["Short leg",4,"▮"]]],
+  ["Music","Add sheet music","Put the music stand on the piano.","Attach the stand and a small sheet tile.",[["Music stand",1,"⌞"],["Sheet tile",1,"▤"]]],
+  ["Storage","Add instrument storage","Put a shelf along the side wall.","Place two supports and one shelf plate with a tiny instrument.",[["Shelf support",2,"▮"],["Shelf plate",1,"▬"],["Instrument",1,"🎸"]]],
+  ["Finishing touches","Set the mood","Add a lamp and a framed music print.","Place the lamp near the piano and hang the print on the wall.",[["Lamp",1,"💡"],["Music print",1,"▣"]]]
+ ]},
+ {name:"Seaside Ice Cream Café",emoji:"🏖️",category:"Café",color:"#9fc8d2",steps:[
+  ["Foundation","Lay the seaside floor","Make a light sandy base.","Place 6 sand-coloured tiles in a 2-by-3 rectangle.",[["Sand tile",6,"▰"]]],
+  ["Walls","Add the back wall","Use pale blue bricks for a breezy feel.","Stack 7 wall bricks along the back and side.",[["Blue brick",7,"🧱"]]],
+  ["Counter","Build the serving counter","Place the counter facing the open front.","Set a long counter top on 3 supports.",[["Counter top",1,"▬"],["Support",3,"▰"]]],
+  ["Seating","Add two café tables","Set tables near the front corners.","Assemble 2 round tables and 4 stools.",[["Round table",2,"◉"],["Stool",4,"▮"]]],
+  ["Treats","Display the desserts","Add tiny ice cream bowls to the counter.","Place 3 dessert cups and 3 scoop pieces.",[["Dessert cup",3,"◉"],["Scoop",3,"🍨"]]],
+  ["Decor","Add beach details","Put a shell and a beach umbrella near the entrance.","Place one shell on the counter and the umbrella outside.",[["Shell",1,"🐚"],["Umbrella",1,"⛱️"]]],
+  ["Finishing touches","Welcome the sea breeze","Add a flower vase and a blue sign.","Place the vase on a table and attach the sign to the wall.",[["Flower vase",1,"🏺"],["Sign",1,"▣"]]]
+ ]},
+ {name:"Mini Bakery",emoji:"🥐",category:"Shop",color:"#d9ad7d",steps:[
+  ["Foundation","Make the bakery floor","Lay a warm-toned rectangular base.","Place 6 floor tiles in two rows of three.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the bakery walls","Raise the back wall and short side walls.","Stack 8 cream wall bricks around the back and sides.",[["Wall brick",8,"🧱"]]],
+  ["Oven","Build the oven nook","Place the oven at the back-left.","Fit the oven body, dark door and control strip.",[["Oven body",1,"▰"],["Oven door",1,"▣"],["Control strip",1,"▬"]]],
+  ["Counter","Add the pastry counter","Set the counter along the front-right.","Place the counter base and smooth top.",[["Counter base",2,"▰"],["Counter top",1,"▬"]]],
+  ["Pastries","Display the baked goods","Arrange pastries in a neat line.","Place 4 pastry pieces on the display tray.",[["Pastry",4,"🥐"],["Display tray",1,"▱"]]],
+  ["Shelves","Stock the bread shelf","Add a wall shelf for loaves.","Attach one shelf and place 3 bread pieces on it.",[["Shelf",1,"▬"],["Bread loaf",3,"🍞"]]],
+  ["Finishing touches","Add the bakery sign","Place a coffee cup and a tiny flower pot by the till.","Attach the sign and arrange the cup and flower pot.",[["Bakery sign",1,"▣"],["Coffee cup",1,"☕"],["Flower pot",1,"🌼"]]]
+ ]},
+ {name:"Garden Greenhouse",emoji:"🌱",category:"Outdoor",color:"#a8c6a1",steps:[
+  ["Foundation","Make the greenhouse base","Lay out a rectangular planting area.","Place 6 grass floor tiles in two rows of three.",[["Grass tile",6,"▰"]]],
+  ["Frame","Build the greenhouse frame","Make four corner posts and a roof frame.","Place 4 posts and connect them with 4 frame bars.",[["Frame post",4,"▮"],["Frame bar",4,"▬"]]],
+  ["Glass","Fit the glass panels","Fill the side openings with clear panels.","Attach 4 transparent panels between the posts.",[["Glass panel",4,"▥"]]],
+  ["Benches","Build planting benches","Place two low benches along the sides.","Set 2 bench tops on 4 supports.",[["Bench top",2,"▬"],["Support",4,"▮"]]],
+  ["Seedlings","Add the little plants","Arrange seedlings in rows on the benches.","Place 6 pots with small green sprouts.",[["Seedling pot",6,"🏺"],["Sprout",6,"🌱"]]],
+  ["Watering","Add the watering station","Put the watering can near the entrance.","Place one water can and a small tool rack.",[["Watering can",1,"🚿"],["Tool rack",1,"▤"]]],
+  ["Finishing touches","Complete the greenhouse","Add a vine over the doorway and a garden sign.","Attach the vine and place the sign beside the entrance.",[["Vine",1,"🌿"],["Garden sign",1,"▣"]]]
+ ]},
+ {name:"Cozy Living Room",emoji:"🛋️",category:"Interior",color:"#c7aa92",steps:[
+  ["Foundation","Lay the living room floor","Start with a broad room base.","Place 9 floor tiles in a 3-by-3 square.",[["Floor tile",9,"▰"]]],
+  ["Walls","Build the room shell","Make the back wall and two short side walls.","Stack 10 wall bricks around the back and sides.",[["Wall brick",10,"🧱"]]],
+  ["Sofa","Build the sofa base","Place the sofa along the back wall.","Arrange 3 seat blocks side by side and add 2 armrests.",[["Seat block",3,"▰"],["Armrest",2,"▮"]]],
+  ["Cushions","Add soft cushions","Place three cushions along the sofa back.","Set 3 cushion pieces and one throw blanket.",[["Cushion",3,"▱"],["Throw",1,"▬"]]],
+  ["Coffee table","Build the centre table","Put the table in front of the sofa with walking room.","Place one tabletop on four short legs.",[["Tabletop",1,"▬"],["Table leg",4,"▮"]]],
+  ["Media & books","Add the room details","Put a low bookshelf and a TV tile against the side wall.","Place 2 shelf plates, 4 books and one screen tile.",[["Shelf plate",2,"▬"],["Book",4,"📕"],["Screen tile",1,"▣"]]],
+  ["Finishing touches","Make it cosy","Add a floor lamp, plant and coffee mug on the table.","Place the lamp beside the sofa, plant near the wall and mug on the table.",[["Floor lamp",1,"💡"],["Plant",1,"🪴"],["Mug",1,"☕"]]]
+ ]},
+ {name:"Tiny Sushi Bar",emoji:"🍣",category:"Café",color:"#b7c7bd",steps:[
+  ["Foundation","Lay the bar floor","Make a compact rectangular floor.","Place 6 floor tiles in two rows of three.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the back wall","Use dark accent bricks for a calm restaurant feel.","Stack 7 bricks along the back and side edges.",[["Wall brick",7,"🧱"]]],
+  ["Serving bar","Build the sushi counter","Place a long counter across the front half.","Set one counter top on 3 supports.",[["Counter top",1,"▬"],["Support",3,"▰"]]],
+  ["Stools","Add guest seating","Line up three stools in front of the counter.","Place 3 round seats with 3 short stems.",[["Round seat",3,"◉"],["Stem",3,"▮"]]],
+  ["Display","Make the sushi display","Arrange the display tray on the counter.","Place one tray and 4 sushi pieces in a row.",[["Display tray",1,"▱"],["Sushi piece",4,"🍣"]]],
+  ["Tea","Add cups and teapot","Put the teapot at one end and two cups near the stools.","Place one teapot and 2 small cups.",[["Teapot",1,"🫖"],["Tea cup",2,"☕"]]],
+  ["Finishing touches","Hang the lantern","Add a small wall lantern and menu tile.","Attach the lantern above the counter and place the menu on the wall.",[["Lantern",1,"🏮"],["Menu tile",1,"▤"]]]
+ ]},
+ {name:"Tiny Classroom",emoji:"✏️",category:"Interior",color:"#d8c18b",steps:[
+  ["Foundation","Make the classroom floor","Create a small rectangular learning space.","Place 6 floor tiles in two rows of three.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the back wall","Leave the front open for the classroom view.","Stack 8 wall bricks along the back and sides.",[["Wall brick",8,"🧱"]]],
+  ["Board","Install the chalkboard","Centre the board on the back wall.","Attach one board tile and a narrow frame around it.",[["Board tile",1,"▣"],["Frame bar",4,"▬"]]],
+  ["Desks","Build student desks","Arrange two desks in a row facing the board.","Place 2 desk tops and 8 short legs.",[["Desk top",2,"▬"],["Short leg",8,"▮"]]],
+  ["Chairs","Add the chairs","Put one chair behind each desk.","Assemble 2 seats, 2 backrests and 8 legs.",[["Seat",2,"▰"],["Backrest",2,"▤"],["Leg",8,"▮"]]],
+  ["Supplies","Add books and pencils","Put a book and pencil on each desk.","Place 2 books and 2 pencil pieces on the desk tops.",[["Book",2,"📘"],["Pencil",2,"✏️"]]],
+  ["Finishing touches","Make the room cheerful","Add a clock and a plant beside the board.","Attach the clock tile and place a small plant in the corner.",[["Clock tile",1,"◷"],["Plant",1,"🪴"]]]
+ ]},
+ {name:"Mini Train Station",emoji:"🚉",category:"Outdoor",color:"#9eb4c8",steps:[
+  ["Foundation","Lay the platform","Create a long station platform.","Place 8 platform tiles in two rows of four.",[["Platform tile",8,"▰"]]],
+  ["Walls","Build the waiting shelter","Make two side pillars and a back wall.","Place 4 pillars and 6 wall bricks.",[["Pillar",4,"▮"],["Wall brick",6,"🧱"]]],
+  ["Roof","Add the shelter roof","Span the roof across the pillars.","Place 3 roof plates side by side.",[["Roof plate",3,"▬"]]],
+  ["Bench","Build the waiting bench","Put the bench under the shelter.","Place one long seat and 4 supports.",[["Bench seat",1,"▬"],["Support",4,"▮"]]],
+  ["Sign","Add the station sign","Mount the station sign above the platform.","Attach one sign tile to two posts.",[["Sign tile",1,"▣"],["Sign post",2,"▮"]]],
+  ["Details","Add the ticket machine","Place a ticket machine near the entrance.","Set the machine block and a small display tile.",[["Machine block",1,"▰"],["Display tile",1,"▤"]]],
+  ["Finishing touches","Complete the station","Add a lamp and a potted plant at the platform end.","Place one lamp and one plant beside the bench.",[["Lamp",1,"💡"],["Plant",1,"🪴"]]]
+ ]},
+ {name:"Moonlight Bedroom",emoji:"🌙",category:"Interior",color:"#a8b1d1",steps:[
+  ["Foundation","Lay the night-sky floor","Create a 2-by-3 bedroom base.","Place 6 deep blue floor tiles.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the bedroom walls","Raise a back wall and short side walls.","Stack 8 blue and lavender wall bricks.",[["Wall brick",8,"🧱"]]],
+  ["Bed","Assemble the bed","Place the bed against the back wall.","Build the frame with 4 legs and one mattress plate.",[["Bed frame",1,"▬"],["Bed leg",4,"▮"],["Mattress",1,"▰"]]],
+  ["Bedding","Add moonlit bedding","Layer a blanket and two pillows on the mattress.","Place one blanket tile and 2 pillow pieces.",[["Blanket",1,"▱"],["Pillow",2,"▱"]]],
+  ["Window","Make a moon window","Put a window above the bedside table.","Attach one window frame and a moon tile.",[["Window frame",1,"▣"],["Moon tile",1,"🌙"]]],
+  ["Lighting","Add a night lamp","Place a tiny lamp beside the bed.","Assemble one base, stem and shade.",[["Lamp base",1,"◉"],["Lamp stem",1,"▮"],["Lamp shade",1,"▱"]]],
+  ["Finishing touches","Add sleepy details","Place a book and star decoration near the pillow.","Put a mini book on the bedside table and a star tile on the wall.",[["Mini book",1,"📖"],["Star tile",1,"⭐"]]]
+ ]},
+ {name:"Little Pottery Studio",emoji:"🏺",category:"Shop",color:"#c99b80",steps:[
+  ["Foundation","Set the studio floor","Lay a warm clay-coloured base.","Place 6 floor tiles in two rows of three.",[["Floor tile",6,"▰"]]],
+  ["Walls","Build the studio walls","Make a back wall and one side wall.","Stack 8 warm-toned wall bricks.",[["Wall brick",8,"🧱"]]],
+  ["Worktable","Build the pottery table","Put a sturdy table in the centre.","Place one tabletop on 4 legs.",[["Tabletop",1,"▬"],["Table leg",4,"▮"]]],
+  ["Pottery wheel","Make the wheel","Place the wheel at one end of the table.","Stack a round base, short stem and wheel disc.",[["Round base",1,"◉"],["Stem",1,"▮"],["Wheel disc",1,"◉"]]],
+  ["Clay pots","Create the pottery","Arrange three finished pots on a shelf.","Place 3 small pottery pieces in different sizes.",[["Small pot",1,"🏺"],["Medium pot",1,"🏺"],["Large pot",1,"🏺"]]],
+  ["Shelving","Build the display shelf","Attach two shelves to the back wall.","Place 2 shelf plates and 2 supports.",[["Shelf plate",2,"▬"],["Support",2,"▮"]]],
+  ["Finishing touches","Add the studio sign","Place a plant and a tiny paintbrush pot.","Attach the sign and arrange the plant and brush pot.",[["Studio sign",1,"▣"],["Plant",1,"🪴"],["Brush pot",1,"🏺"]]]
+ ]},
+ {name:"Fairy Garden Gate",emoji:"🧚",category:"Outdoor",color:"#b5c7a6",steps:[
+  ["Foundation","Make the garden path","Lay a winding-looking path with a small base.","Place 5 stone tiles in a gentle line.",[["Stone tile",5,"▰"]]],
+  ["Gate posts","Build the gate pillars","Place one pillar on each side of the path.","Stack 2 short pillar bases and 2 taller posts.",[["Pillar base",2,"▰"],["Gate post",2,"▮"]]],
+  ["Arch","Add the curved gate top","Connect the posts with an arch piece.","Place the arch bar across the two gate posts.",[["Arch bar",1,"⌒"]]],
+  ["Vines","Grow the climbing vines","Let vines curl around both posts.","Attach 2 vine pieces along the sides of the gate.",[["Vine piece",2,"🌿"]]],
+  ["Flowers","Plant the border flowers","Make a colourful flower border along the path.","Place 6 flower stems on either side of the stones.",[["Flower stem",6,"🌼"]]],
+  ["Lanterns","Add tiny lights","Hang a lantern on each gate post.","Attach 2 lantern pieces near the arch.",[["Lantern",2,"🏮"]]],
+  ["Finishing touches","Welcome the fairies","Add a mushroom and a little pond stone.","Place the mushroom beside the path and the pond stone near the flowers.",[["Mushroom",1,"🍄"],["Pond stone",1,"◉"]]]
+ ]}
+];
+
+let currentSet=0, currentStep=0, placed=new Set(), freeMode=false, rotation=0, zoom=1;
+const $=id=>document.getElementById(id);
+const sceneCanvas=$('three');
+let scene,camera,renderer,modelGroup,ghostGroup,raycaster,mouse,animId;
+const palette=[0xc99b79,0xb5c6ad,0xe4c7a7,0xa9c3d4,0xd8b5c5,0xd8c77e,0xaaa7c9,0xe9e1d5];
+function init3D(){
+ scene=new THREE.Scene();scene.background=new THREE.Color('#f6f0e8');
+ camera=new THREE.PerspectiveCamera(36,1,.1,100);camera.position.set(8,7,10);camera.lookAt(0,1,0);
+ renderer=new THREE.WebGLRenderer({canvas:sceneCanvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ scene.add(new THREE.HemisphereLight(0xffffff,0xb2a18f,2));
+ const light=new THREE.DirectionalLight(0xffffff,2.2);light.position.set(5,9,6);light.castShadow=true;scene.add(light);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xf6f0e8,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
+ const grid=new THREE.GridHelper(10,20,0xd8cec2,0xe8dfd4);grid.position.y=-.06;scene.add(grid);
+ modelGroup=new THREE.Group();scene.add(modelGroup);ghostGroup=new THREE.Group();scene.add(ghostGroup);
+ raycaster=new THREE.Raycaster();mouse=new THREE.Vector2();
+ resize();window.addEventListener('resize',resize);
+ function loop(){animId=requestAnimationFrame(loop);modelGroup.rotation.y=rotation;ghostGroup.rotation.y=rotation;renderer.render(scene,camera)}loop();
+}
+function resize(){if(!renderer)return;const r=$('stage').getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}
+function mat(color,transparent=false,opacity=1){return new THREE.MeshStandardMaterial({color,roughness:.68,metalness:.02,transparent,opacity})}
+function box(parent,x,y,z,w,h,d,color,ghost=false){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,ghost,ghost?.42:1));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function cylinder(parent,x,y,z,rt,rb,h,color,rad=24){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,rad),mat(color));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function sphere(parent,x,y,z,r,color){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat(color));m.position.set(x,y,z);m.castShadow=true;parent.add(m);return m}
+function brick(parent,x,y,z,w=1,d=1,h=.42,color=0xc99b79,ghost=false){
+ box(parent,x,y,z,w,h,d,color,ghost);
+ if(!ghost){const cols=Math.max(1,Math.round(w/.48)),rows=Math.max(1,Math.round(d/.48));for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)cylinder(parent,x-w/2+(i+.5)*w/cols,y+h/2+.045,z-d/2+(j+.5)*d/rows,.105,.105,.09, color,16)}
+}
+function makePiece(parent,type,x,y,z,ghost=false,idx=0){
+ const c=palette[idx%palette.length];
+ if(type.includes('tile')||type.includes('plate')||type.includes('top')||type.includes('blanket')||type.includes('mat')||type.includes('floor')||type.includes('base')){brick(parent,x,y,z,1,.8,.14,c,ghost);return}
+ if(type.includes('wall')||type.includes('brick')||type.includes('pillar')||type.includes('support')){brick(parent,x,y,z,1,.32,.42,c,ghost);return}
+ if(type.toLowerCase().includes('cup')||type.toLowerCase().includes('mug')){cylinder(parent,x,y+.22,z,.22,.17,.42,0xf0e8dc,24);if(!ghost){const h=new THREE.Mesh(new THREE.TorusGeometry(.12,.045,8,16),mat(0xf0e8dc));h.position.set(x+.22,y+.24,z);parent.add(h)}return}
+ if(type.toLowerCase().includes('flower')||type.toLowerCase().includes('plant')||type.toLowerCase().includes('vine')||type.toLowerCase().includes('sprout')){cylinder(parent,x,y+.12,z,.16,.2,.24,0xb77f67);cylinder(parent,x,y+.55,z,.035,.035,.65,0x668d62);for(let a=0;a<5;a++){let ang=a*Math.PI*2/5;sphere(parent,x+Math.cos(ang)*.17,y+.88,z+Math.sin(ang)*.17,.12,[0xe9aeb7,0xe9cf8b,0xc5b3d8][a%3])}sphere(parent,x,y+.88,z,.08,0xe8c56e);return}
+ if(type.toLowerCase().includes('table')||type.toLowerCase().includes('counter')||type.toLowerCase().includes('desk')||type.toLowerCase().includes('bench')){box(parent,x,y+.48,z,.95,.15,.75,c,ghost);for(let a of [-1,1])for(let b of [-1,1])box(parent,x+a*.36,y+.2,z+b*.27,.12,.45,.12,0x98775f,ghost);return}
+ if(type.toLowerCase().includes('chair')||type.toLowerCase().includes('stool')||type.toLowerCase().includes('seat')){box(parent,x,y+.42,z,.55,.14,.5,c,ghost);box(parent,x,y+.72,z-.2,.55,.5,.12,c,ghost);for(let a of [-1,1])for(let b of [-1,1])box(parent,x+a*.2,y+.2,z+b*.17,.09,.4,.09,0x98775f,ghost);return}
+ if(type.toLowerCase().includes('bed')||type.toLowerCase().includes('mattress')||type.toLowerCase().includes('sofa')||type.toLowerCase().includes('cushion')||type.toLowerCase().includes('pillow')){box(parent,x,y+.25,z,1.3,.35,.85,c,ghost);return}
+ if(type.toLowerCase().includes('lamp')){cylinder(parent,x,y+.1,z,.18,.18,.2,0x98775f);cylinder(parent,x,y+.55,z,.035,.035,.75,0x98775f);cylinder(parent,x,y+.98,z,.28,.1,.3,0xe8d49b);return}
+ if(type.toLowerCase().includes('book')){box(parent,x,y+.14,z,.28,.28,.55,[0x9b6870,0x6d819b,0x9b9b70][idx%3],ghost);return}
+ if(type.toLowerCase().includes('window')||type.toLowerCase().includes('mirror')||type.toLowerCase().includes('sign')||type.toLowerCase().includes('picture')||type.toLowerCase().includes('screen')||type.toLowerCase().includes('board')){box(parent,x,y+.8,z,.9,.8,.12,0x9ab9c5,ghost);return}
+ if(type.toLowerCase().includes('pot')||type.toLowerCase().includes('vase')||type.toLowerCase().includes('bowl')){cylinder(parent,x,y+.2,z,.23,.17,.38,0xd19a78);return}
+ brick(parent,x,y,z,.75,.65,.3,c,ghost);
+}
+function clearGroup(g){while(g.children.length){const o=g.children.pop();o.traverse?.(n=>{n.geometry?.dispose();if(n.material){if(Array.isArray(n.material))n.material.forEach(m=>m.dispose());else n.material.dispose()}})}}
+function renderModel(){
+ clearGroup(modelGroup);clearGroup(ghostGroup);
+ const s=sets[currentSet],count=placed.size;
+ // display completed stages as a compact, progressively growing miniature
+ const allPieces=s.steps.slice(0,count).flatMap((st,i)=>st[4].flatMap((p,j)=>Array.from({length:Math.min(p[1],6)},(_,k)=>({name:p[0],step:i,idx:j*2+k}))));
+ allPieces.forEach((p,i)=>{let x=((i%5)-2)*.92,z=(Math.floor(i/5)%4-1.5)*.82,y=.08+Math.floor(i/20)*.55;makePiece(modelGroup,p.name,x,y,z,false,p.idx+p.step)});
+ // simple display plinth
+ if(count>0){const plinth=new THREE.Mesh(new THREE.BoxGeometry(5.2,.12,4.2),mat(0xe5d9ca));plinth.position.set(0,-.005,0);plinth.receiveShadow=true;modelGroup.add(plinth)}
+ if(count<s.steps.length){
+  const step=s.steps[count],ghostPieces=step[4].flatMap((p,j)=>Array.from({length:Math.min(p[1],6)},(_,k)=>({name:p[0],idx:j+k})));
+  ghostPieces.forEach((p,i)=>{let x=((i%4)-1.5)*.92,z=(Math.floor(i/4)-.5)*.82;makePiece(ghostGroup,p.name,x,.18,z,true,p.idx)});
+ }
+ const maxDim=5.2;camera.position.set(7*zoom,6.5*zoom,8*zoom);camera.lookAt(0,.7,0);
+}
+function showStep(){
+ const s=sets[currentSet],done=placed.size,finished=done>=s.steps.length;
+ $('sceneTitle').textContent=String(currentSet+1).padStart(2,'0')+' · '+s.name;
+ $('sceneStatus').textContent=finished?'Completed model':'Placement preview';
+ $('stepCount').textContent=finished?'Complete':`Step ${currentStep+1} / ${s.steps.length}`;
+ $('percent').textContent=Math.round(done/s.steps.length*100)+'%';
+ $('progressFill').style.width=(done/s.steps.length*100)+'%';
+ $('completeBox').classList.toggle('show',finished);
+ const step=s.steps[currentStep];
+ $('stepTag').textContent=finished?'All done':`Step ${currentStep+1} · ${step[0]}`;
+ $('stepTitle').textContent=finished?'Beautifully built!':step[1];
+ $('stepDescription').textContent=finished?'You completed this miniature set. Choose another set below to start a new project.':step[2];
+ $('stepInstruction').textContent=finished?'Your completed model is displayed in the 3D workspace.':step[3];
+ $('placeBtn').textContent=placed.has(currentStep)?'Placed ✓':'Confirm placement ✓';
+ $('placeBtn').disabled=finished||placed.has(currentStep);
+ $('nextBtn').disabled=currentStep>=s.steps.length-1;
+ $('backBtn').disabled=currentStep===0;
+ const items=finished?[]:step[4];$('pieceTotal').textContent=items.reduce((a,p)=>a+p[1],0)+' pieces';
+ $('parts').innerHTML=items.map((p,i)=>`<div class="part"><div class="part-icon">${p[2]}</div><strong>${p[0]}</strong><small>× ${p[1]}</small></div>`).join('');
+ $('sceneHint').textContent=finished?'Your completed miniature is ready!':placed.has(currentStep)?'This step is placed. Move to the next step when ready.':'The translucent pieces show the next placement. Confirm to snap them into the model.';
+ renderModel();
+}
+function chooseSet(i){currentSet=i;currentStep=0;placed=new Set();showStep();document.querySelectorAll('.set-card').forEach((c,j)=>c.classList.toggle('selected',j===i));}
+function buildSetCards(filter=''){
+ $('setGrid').innerHTML=sets.map((s,i)=>({s,i})).filter(x=>(x.s.name+' '+x.s.category).toLowerCase().includes(filter.toLowerCase())).map(({s,i})=>`<button class="set-card ${i===currentSet?'selected':''}" data-index="${i}"><span class="set-number">${String(i+1).padStart(2,'0')}</span><div class="set-emoji">${s.emoji}</div><strong>${s.name}</strong><small>${s.category} · 7 steps</small></button>`).join('');
+ $('setGrid').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{chooseSet(Number(b.dataset.index));window.scrollTo({top:0,behavior:'smooth'})}));
+}
+$('placeBtn').addEventListener('click',()=>{
+ if(placed.has(currentStep))return;
+ placed.add(currentStep);toast('Pieces snapped into place! ✨');
+ if(currentStep<sets[currentSet].steps.length-1)currentStep++;
+ showStep();
+});
+$('nextBtn').addEventListener('click',()=>{if(currentStep<sets[currentSet].steps.length-1){currentStep++;showStep()}});
+$('backBtn').addEventListener('click',()=>{if(currentStep>0){currentStep--;showStep()}});
+$('restartBtn').addEventListener('click',()=>{placed=new Set();currentStep=0;showStep();toast('Set restarted')});
+$('rotateBtn').addEventListener('click',()=>{rotation+=Math.PI/4});
+$('zoomBtn').addEventListener('click',()=>{zoom=1;renderModel()});
+$('search').addEventListener('input',e=>buildSetCards(e.target.value));
+$('guidedTab').addEventListener('click',()=>{freeMode=false;$('guidedTab').classList.add('active');$('freeTab').classList.remove('active');$('sceneHint').textContent='The glowing outline shows where the next pieces will go.'});
+$('freeTab').addEventListener('click',()=>{toast('Free Build is coming in a future update. Guided mode is ready to play!')});
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
+init3D();buildSetCards();showStep();
+</script>
+</body>
+</html>
